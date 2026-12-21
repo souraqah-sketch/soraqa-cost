@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#F7F5EF">
+<meta name="theme-color" content="#E9E4D5">
 <title>حاسبة التكاليف — سُراقة</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -13,17 +13,20 @@
 <meta name="apple-mobile-web-app-title" content="تكاليف سُراقة">
 <style>
   :root{
-    --ivory:#F7F5EF;
+    --ivory:#E9E4D5;
     --card:#FFFFFF;
-    --field:#FBFAF6;
-    --line:#E8E4D9;
-    --line-soft:#F0EDE3;
-    --ink:#35382F;
-    --muted:#8C8B80;
-    --olive:#7E8F6E;
-    --olive-deep:#5C6B50;
-    --olive-tint:#EEF1E7;
+    --field:#F3F0E5;
+    --line:#D8D1BC;
+    --line-soft:#D3CBB6;
+    --ink:#2B2F26;
+    --muted:#6F7064;
+    --olive:#6C7E5A;
+    --olive-ink:#47553A;
+    --olive-deep:#38442D;
+    --olive-tint:#DEE5CE;
+    --bar-line:#BAC5A4;
     --gold:#C3A96A;
+    --shadow:0 1px 2px rgba(48,52,40,.06),0 2px 6px rgba(48,52,40,.04);
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0}
@@ -62,6 +65,7 @@
     border-radius:14px;
     padding:13px 14px;
     margin-bottom:10px;
+    box-shadow:var(--shadow);
   }
   .row-head{
     display:flex;
@@ -70,10 +74,11 @@
     gap:10px;
     margin-bottom:9px;
   }
-  .name{font-size:16px;font-weight:600;color:var(--ink)}
+  .name{font-size:16px;font-weight:600;color:var(--olive-deep)}
   .line-val{
     font-size:14px;
-    color:var(--olive);
+    font-weight:600;
+    color:var(--olive-ink);
     font-variant-numeric:tabular-nums;
     white-space:nowrap;
   }
@@ -91,6 +96,7 @@
     width:100%;
     background:var(--field);
     border:1px solid var(--line-soft);
+    box-shadow:inset 0 1px 2px rgba(48,52,40,.05);
     border-radius:10px;
     padding:11px 12px;
     font-family:inherit;
@@ -107,14 +113,13 @@
     border-color:var(--olive);
     background:#fff;
   }
-  input::placeholder{color:#C6C3B7}
+  input::placeholder{color:#B6B2A2}
   .totalbar{
     position:fixed;
     left:0;right:0;bottom:0;
-    background:rgba(247,245,239,.94);
-    -webkit-backdrop-filter:blur(12px);
-    backdrop-filter:blur(12px);
-    border-top:1px solid var(--line);
+    background:var(--olive-tint);
+    border-top:1px solid var(--bar-line);
+    box-shadow:0 -6px 16px rgba(48,52,40,.07);
     padding:12px 18px calc(12px + env(safe-area-inset-bottom));
     display:flex;
     align-items:center;
@@ -123,7 +128,7 @@
     z-index:5;
   }
   .totalbar .tb-inner{max-width:520px;margin:0 auto;width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px}
-  .tb-label{font-size:13px;color:#6E7A61;line-height:1.35}
+  .tb-label{font-size:13px;font-weight:500;color:var(--olive-ink);line-height:1.35}
   .tb-amount{
     display:flex;
     align-items:baseline;
@@ -134,7 +139,34 @@
     font-variant-numeric:tabular-nums;
     letter-spacing:-.5px;
   }
-  .tb-amount .cur{font-size:13px;font-weight:500;color:#7E8A71}
+  .tb-amount .cur{font-size:13px;font-weight:500;color:var(--olive-ink)}
+  .group{margin-bottom:10px}
+  .group-title{
+    display:flex;
+    align-items:center;
+    gap:9px;
+    margin:0 4px 8px;
+    font-size:12.5px;
+    font-weight:600;
+    letter-spacing:.3px;
+    color:var(--olive-ink);
+  }
+  .group-title::after{
+    content:"";
+    flex:1;
+    height:1px;
+    background:var(--line);
+  }
+  .group-card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:14px;
+    box-shadow:var(--shadow);
+    padding:2px 14px;
+  }
+  .g-row{padding:12px 0}
+  .g-row + .g-row{border-top:1px solid var(--line-soft)}
+  .g-row .row-head{margin-bottom:8px}
   .reset{
     display:block;
     width:100%;
@@ -147,11 +179,11 @@
     font-size:14px;
     cursor:pointer;
   }
-  .reset:active{background:#EFECE2}
+  .reset:active{background:#E6E1D2}
   footer{
     text-align:center;
     font-size:11.5px;
-    color:#A5A399;
+    color:#8F8D82;
     margin-top:18px;
     line-height:1.7;
   }
@@ -197,33 +229,36 @@
       </div>
     </section>
 
-    <section class="row">
-      <div class="row-head">
-        <span class="name">الكرتونة</span>
-        <span class="line-val" id="v-carton">0.00</span>
-      </div>
-      <div class="fields one">
-        <label><span>نصيب الزجاجة من الكرتونة</span><input type="text" inputmode="decimal" data-k="carton" placeholder="0" autocomplete="off"></label>
-      </div>
-    </section>
-
-    <section class="row">
-      <div class="row-head">
-        <span class="name">الاستيكر</span>
-        <span class="line-val" id="v-sticker">0.00</span>
-      </div>
-      <div class="fields one">
-        <label><span>سعر الاستيكر</span><input type="text" inputmode="decimal" data-k="sticker" placeholder="0" autocomplete="off"></label>
-      </div>
-    </section>
-
-    <section class="row">
-      <div class="row-head">
-        <span class="name">الشنطة</span>
-        <span class="line-val" id="v-bag">0.00</span>
-      </div>
-      <div class="fields one">
-        <label><span>سعر الشنطة</span><input type="text" inputmode="decimal" data-k="bag" placeholder="0" autocomplete="off"></label>
+    <section class="group">
+      <h2 class="group-title">التغليف</h2>
+      <div class="group-card">
+        <div class="g-row">
+          <div class="row-head">
+            <span class="name">الكرتونة</span>
+            <span class="line-val" id="v-carton">0.00</span>
+          </div>
+          <div class="fields one">
+            <label><span>نصيب الزجاجة من الكرتونة</span><input type="text" inputmode="decimal" data-k="carton" placeholder="0" autocomplete="off"></label>
+          </div>
+        </div>
+        <div class="g-row">
+          <div class="row-head">
+            <span class="name">الاستيكر</span>
+            <span class="line-val" id="v-sticker">0.00</span>
+          </div>
+          <div class="fields one">
+            <label><span>سعر الاستيكر</span><input type="text" inputmode="decimal" data-k="sticker" placeholder="0" autocomplete="off"></label>
+          </div>
+        </div>
+        <div class="g-row">
+          <div class="row-head">
+            <span class="name">الشنطة</span>
+            <span class="line-val" id="v-bag">0.00</span>
+          </div>
+          <div class="fields one">
+            <label><span>سعر الشنطة</span><input type="text" inputmode="decimal" data-k="bag" placeholder="0" autocomplete="off"></label>
+          </div>
+        </div>
       </div>
     </section>
 
