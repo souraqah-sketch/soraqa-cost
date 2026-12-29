@@ -109,10 +109,23 @@
     appearance:none;
     -moz-appearance:textfield;
   }
-  input:focus{
+  input:focus,select:focus{
     outline:none;
     border-color:var(--olive);
     background:#fff;
+  }
+  select{
+    width:100%;
+    background:var(--field);
+    border:1px solid var(--line-soft);
+    box-shadow:inset 0 1px 2px rgba(48,52,40,.05);
+    border-radius:10px;
+    padding:11px 12px;
+    font-family:inherit;
+    font-size:16px;
+    color:var(--ink);
+    direction:rtl;
+    appearance:none;
   }
   input::placeholder{color:#B6B2A2}
   .totalbar{
@@ -234,21 +247,16 @@
         </div>
         <div class="g-row">
           <div class="row-head">
-            <span class="name">الشنطة</span>
-            <span class="line-val" id="v-bag">0.00</span>
+            <span class="name">الكرتونة أو الشنطة</span>
+            <span class="line-val" id="v-package">0.00</span>
           </div>
-          <div class="fields one">
-            <label><span>سعر الشنطة</span><input type="text" inputmode="decimal" data-k="bag" placeholder="0" autocomplete="off"></label>
+          <div class="fields">
+            <label><span>النوع</span><select id="package-choice"><option value="carton">الكرتونة</option><option value="bag">الشنطة</option></select></label>
+            <label><span>السعر</span><input type="text" inputmode="decimal" id="package-price" placeholder="0" autocomplete="off"></label>
           </div>
-        </div>
-        <div class="g-row">
-          <div class="row-head">
-            <span class="name">الكرتونة</span>
-            <span class="line-val" id="v-carton">0.00</span>
-          </div>
-          <div class="fields one">
-            <label><span>نصيب الزجاجة من الكرتونة</span><input type="text" inputmode="decimal" data-k="carton" placeholder="0" autocomplete="off"></label>
-          </div>
+          <input type="hidden" data-k="carton" value="">
+          <input type="hidden" data-k="bag" value="">
+          <input type="hidden" data-k="packageChoice" value="carton">
         </div>
         <div class="g-row">
           <div class="row-head">
@@ -287,19 +295,20 @@
 
 <script>
 (function(){
-  var KEYS = ["oilPrice","oilGrams","alcPrice","alcGrams","bottle","carton","sticker","bag","rent"];
+  var KEYS = ["oilPrice","oilGrams","alcPrice","alcGrams","bottle","carton","sticker","bag","packageChoice","rent"];
   var inputs = {};
   KEYS.forEach(function(k){ inputs[k] = document.querySelector('[data-k="'+k+'"]'); });
   var out = {
     oil: document.getElementById("v-oil"),
     alc: document.getElementById("v-alc"),
     bottle: document.getElementById("v-bottle"),
-    carton: document.getElementById("v-carton"),
+    package: document.getElementById("v-package"),
     sticker: document.getElementById("v-sticker"),
-    bag: document.getElementById("v-bag"),
     rent: document.getElementById("v-rent")
   };
   var totalEl = document.getElementById("total");
+  var packageChoiceEl = document.getElementById("package-choice");
+  var packagePriceEl = document.getElementById("package-price");
 
   var ARABIC = "٠١٢٣٤٥٦٧٨٩";
   function parseNum(raw){
@@ -324,18 +333,17 @@
     var oil = read("oilPrice") * read("oilGrams");
     var alc = read("alcPrice") * read("alcGrams") / 100;
     var bottle = read("bottle");
-    var carton = read("carton");
+    var packageChoice = inputs.packageChoice.value === "bag" ? "bag" : "carton";
+    var packageCost = read(packageChoice);
     var sticker = read("sticker");
-    var bag = read("bag");
     var rent = read("rent");
     out.oil.textContent = money(oil);
     out.alc.textContent = money(alc);
     out.bottle.textContent = money(bottle);
-    out.carton.textContent = money(carton);
+    out.package.textContent = money(packageCost);
     out.sticker.textContent = money(sticker);
-    out.bag.textContent = money(bag);
     out.rent.textContent = money(rent);
-    var t = oil + alc + bottle + carton + sticker + bag + rent;
+    var t = oil + alc + bottle + packageCost + sticker + rent;
     totalEl.textContent = money(t);
     return t;
   }
@@ -357,12 +365,31 @@
   KEYS.forEach(function(k){
     inputs[k].addEventListener("input", function(){ calc(); save(); });
   });
+  packageChoiceEl.addEventListener("change", function(){
+    var choice = packageChoiceEl.value === "bag" ? "bag" : "carton";
+    inputs.packageChoice.value = choice;
+    packagePriceEl.value = inputs[choice].value;
+    calc(); save();
+  });
+  packagePriceEl.addEventListener("input", function(){
+    var choice = inputs.packageChoice.value === "bag" ? "bag" : "carton";
+    inputs[choice].value = packagePriceEl.value;
+    calc(); save();
+  });
   document.getElementById("reset").addEventListener("click", function(){
-    KEYS.forEach(function(k){ inputs[k].value = ""; });
+    var choice = packageChoiceEl.value === "bag" ? "bag" : "carton";
+    KEYS.forEach(function(k){ if(k !== "packageChoice") inputs[k].value = ""; });
+    inputs.packageChoice.value = choice;
+    packageChoiceEl.value = choice;
+    packagePriceEl.value = "";
     calc(); save();
   });
 
   load();
+  var initialPackageChoice = inputs.packageChoice.value === "bag" ? "bag" : "carton";
+  inputs.packageChoice.value = initialPackageChoice;
+  packageChoiceEl.value = initialPackageChoice;
+  packagePriceEl.value = inputs[initialPackageChoice].value;
   calc();
 
   if("serviceWorker" in navigator){
