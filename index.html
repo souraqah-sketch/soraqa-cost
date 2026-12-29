@@ -74,6 +74,7 @@
     gap:10px;
     margin-bottom:9px;
   }
+  .rent-row .row-head{border-bottom:1px solid var(--gold);padding-bottom:8px}
   .name{font-size:16px;font-weight:600;color:var(--olive-deep)}
   .line-val{
     font-size:14px;
@@ -261,6 +262,16 @@
       </div>
     </section>
 
+    <section class="row rent-row">
+      <div class="row-head">
+        <span class="name">الإيجار</span>
+        <span class="line-val" id="v-rent">0.00</span>
+      </div>
+      <div class="fields one">
+        <label><span>نصيب الزجاجة من الإيجار</span><input type="text" inputmode="decimal" data-k="rent" placeholder="0" autocomplete="off"></label>
+      </div>
+    </section>
+
     <button class="reset" id="reset" type="button">تصفير الأرقام</button>
 
     <footer>كل الأسعار بالجنيه المصري<br>الأرقام محفوظة على جهازك بس</footer>
@@ -276,7 +287,7 @@
 
 <script>
 (function(){
-  var KEYS = ["oilPrice","oilGrams","alcPrice","alcGrams","bottle","carton","sticker","bag"];
+  var KEYS = ["oilPrice","oilGrams","alcPrice","alcGrams","bottle","carton","sticker","bag","rent"];
   var inputs = {};
   KEYS.forEach(function(k){ inputs[k] = document.querySelector('[data-k="'+k+'"]'); });
   var out = {
@@ -285,7 +296,8 @@
     bottle: document.getElementById("v-bottle"),
     carton: document.getElementById("v-carton"),
     sticker: document.getElementById("v-sticker"),
-    bag: document.getElementById("v-bag")
+    bag: document.getElementById("v-bag"),
+    rent: document.getElementById("v-rent")
   };
   var totalEl = document.getElementById("total");
 
@@ -315,13 +327,15 @@
     var carton = read("carton");
     var sticker = read("sticker");
     var bag = read("bag");
+    var rent = read("rent");
     out.oil.textContent = money(oil);
     out.alc.textContent = money(alc);
     out.bottle.textContent = money(bottle);
     out.carton.textContent = money(carton);
     out.sticker.textContent = money(sticker);
     out.bag.textContent = money(bag);
-    var t = oil + alc + bottle + carton + sticker + bag;
+    out.rent.textContent = money(rent);
+    var t = oil + alc + bottle + carton + sticker + bag + rent;
     totalEl.textContent = money(t);
     return t;
   }
