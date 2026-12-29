@@ -1,6 +1,6 @@
-var CACHE = "soraqa-cost-v4";
+var CACHE = "soraqa-cost-v5";
 var FILES = ["./manifest.json", "./icon-192.png", "./icon-512.png"];
-var INDEX_URL = new URL("./index.html?build=v4", self.location).href;
+var INDEX_URL = new URL("./index.html?build=v5", self.location).href;
 var ROOT_URL = new URL("./", self.location).href;
 var INDEX_PATH = new URL("./index.html", self.location).href;
 
